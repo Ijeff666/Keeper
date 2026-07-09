@@ -274,6 +274,8 @@
             }
         };
 
+        const STORAGE_KEY = 'GK_ACADEMY_TRACKER_DATA';
+
         const DAYS_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
         const DAYS_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
         let activeCategoryFilter = "all";
@@ -294,8 +296,23 @@
             document.getElementById('motivational-quote').innerText = `"${QUOTES[randIdx]}"`;
         }
 
+        function getBrowserStorage() {
+            try {
+                return window.localStorage;
+            } catch (err) {
+                console.warn('Local storage unavailable. Progress will remain in memory during this session.', err);
+                return null;
+            }
+        }
+
         function loadFromLocalStorage() {
-            const saved = localStorage.getItem('GK_ACADEMY_TRACKER_DATA');
+            const storage = getBrowserStorage();
+            if (!storage) {
+                updateStatsBar();
+                return;
+            }
+
+            const saved = storage.getItem(STORAGE_KEY);
             if (saved) {
                 try {
                     APP_STATE = JSON.parse(saved);
@@ -307,7 +324,13 @@
         }
 
         function saveToLocalStorage() {
-            localStorage.setItem('GK_ACADEMY_TRACKER_DATA', JSON.stringify(APP_STATE));
+            const storage = getBrowserStorage();
+            if (!storage) {
+                updateStatsBar();
+                return;
+            }
+
+            storage.setItem(STORAGE_KEY, JSON.stringify(APP_STATE));
             updateStatsBar();
         }
 
